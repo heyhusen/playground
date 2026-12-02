@@ -1,8 +1,9 @@
-# Kubernetes-compatible spec for `podman kube play`, converted from docker-compose.yml.
+# Kubernetes-compatible spec for `podman kube play`.
 #
 # Usage (run from the repository root so the relative hostPath mounts resolve):
-#   podman kube play k8s/services.yml
-#   podman kube play --down k8s/services.yml
+#   podman kube play --replace ./k8s/services.yml   # create/recreate the platform
+#   podman kube play --down ./k8s/services.yml      # stop/remove the platform
+# Skip the create/recreate step when all services are already running.
 #
 # All compose services run as containers of ONE Pod, so they share a network
 # namespace. That requires a few adaptations:
@@ -455,6 +456,10 @@ spec:
       volumeMounts:
         - name: grafana-datasources
           mountPath: /etc/grafana/provisioning/datasources
+        - name: grafana-dashboard-providers
+          mountPath: /etc/grafana/provisioning/dashboards
+        - name: grafana-dashboards
+          mountPath: /etc/grafana/dashboards
 
   volumes:
     - name: postgres-data
@@ -500,4 +505,12 @@ spec:
     - name: grafana-datasources
       hostPath:
         path: ./config/grafana/provisioning/datasources
+        type: Directory
+    - name: grafana-dashboard-providers
+      hostPath:
+        path: ./config/grafana/provisioning/dashboards
+        type: Directory
+    - name: grafana-dashboards
+      hostPath:
+        path: ./config/grafana/dashboards
         type: Directory

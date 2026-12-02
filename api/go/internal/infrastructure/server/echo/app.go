@@ -16,6 +16,7 @@ func New(cfg config.Config, service *usecase.Service, doc *openapi.Document) *ec
 	e.HideBanner = true
 	e.HidePort = true
 
+	e.Use(middleware.Telemetry)
 	e.Use(middleware.DefaultRequest)
 	e.HTTPErrorHandler = middleware.ErrorHandler
 

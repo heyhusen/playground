@@ -20,19 +20,38 @@ import (
 	chiserver "github.com/heyhusen/playground/api/go/internal/infrastructure/server/chi"
 	"github.com/heyhusen/playground/api/go/internal/infrastructure/server/shared/openapi"
 	"github.com/heyhusen/playground/api/go/internal/infrastructure/storage"
+	"github.com/heyhusen/playground/api/go/internal/infrastructure/telemetry"
 )
 
 const serverTimeout = 10 * time.Second
 
 func main() {
-	logger := slog.New(slog.NewTextHandler(os.Stdout, nil))
-	if err := run(logger); err != nil {
-		logger.Error("server stopped", "error", err)
+	fallback := slog.New(slog.NewTextHandler(os.Stdout, nil))
+	if err := run(fallback); err != nil {
+		fallback.Error("server stopped", "error", err)
 		os.Exit(1)
 	}
 }
 
-func run(logger *slog.Logger) error {
+func run(fallback *slog.Logger) error {
+	const serviceName = "playground-api-go-chi"
+
+	shutdownTelemetry, err := telemetry.Setup(context.Background(), serviceName)
+	if err != nil {
+		fallback.Error("setup telemetry", "error", err)
+
+		return fmt.Errorf("setup telemetry: %w", err)
+	}
+	defer func() {
+		shutdownCtx, cancel := context.WithTimeout(context.Background(), serverTimeout)
+		defer cancel()
+
+		if shutdownErr := shutdownTelemetry(shutdownCtx); shutdownErr != nil {
+			fallback.Error("telemetry shutdown", "error", shutdownErr)
+		}
+	}()
+
+	logger := telemetry.Logger(serviceName)
 	cfg := config.Load()
 
 	db, err := database.Open(cfg)

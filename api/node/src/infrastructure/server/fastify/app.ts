@@ -2,6 +2,7 @@ import Fastify from 'fastify';
 import { parseQuery } from './helpers/parse-query.js';
 import { defaultRequest } from './middlewares/default-request.js';
 import { globalErrorHandler, notFoundHandler } from './middlewares/error.js';
+import { registerTelemetry } from './middlewares/telemetry.js';
 import { router } from './routes/index.js';
 
 const app = Fastify({
@@ -23,6 +24,7 @@ app.addContentTypeParser(
 	}
 );
 
+registerTelemetry(app);
 app.addHook('onRequest', defaultRequest());
 
 // Routes

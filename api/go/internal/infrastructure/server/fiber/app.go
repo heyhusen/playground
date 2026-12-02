@@ -19,6 +19,7 @@ func New(cfg config.Config, service *usecase.Service, doc *openapi.Document) *fi
 		ErrorHandler: middleware.ErrorHandler,
 	})
 
+	app.Use(middleware.Telemetry)
 	app.Use(middleware.DefaultRequest)
 
 	app.Get("/", handler.Home)
