@@ -18,6 +18,7 @@ import (
 func New(cfg config.Config, service *usecase.Service, doc *openapi.Document) http.Handler {
 	router := chirouter.NewRouter()
 
+	router.Use(middleware.Telemetry)
 	router.Use(middleware.DefaultRequest)
 	router.Use(middleware.Recover)
 

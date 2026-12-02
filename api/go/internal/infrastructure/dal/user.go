@@ -12,6 +12,7 @@ import (
 	"github.com/heyhusen/playground/api/go/internal/domain/entity"
 	"github.com/heyhusen/playground/api/go/internal/domain/repository"
 	"github.com/heyhusen/playground/api/go/internal/infrastructure/jet"
+	"github.com/heyhusen/playground/api/go/internal/infrastructure/telemetry"
 )
 
 // UserRepository implements the persistence port with Jet-built SQL.
@@ -80,11 +81,14 @@ func offsetValue(offset int) (int32, error) {
 	return int32(offset), nil
 }
 
-func (r *UserRepository) exec(ctx context.Context, stmt postgres.Statement) error {
+func (r *UserRepository) exec(ctx context.Context, operation string, stmt postgres.Statement) error {
 	query, args := stmt.Sql()
-	_, err := r.db.ExecContext(ctx, query, args...)
 
-	return err
+	return telemetry.DBSpan(ctx, operation, query, func(ctx context.Context) error {
+		_, err := r.db.ExecContext(ctx, query, args...)
+
+		return err
+	})
 }
 
 // Create inserts a user.
@@ -127,7 +131,7 @@ func (r *UserRepository) Create(ctx context.Context, user *entity.User) (*entity
 		postgres.Int32(updatedOffset),
 	)
 
-	if err = r.exec(ctx, stmt); err != nil {
+	if err = r.exec(ctx, "INSERT", stmt); err != nil {
 		return nil, err
 	}
 
@@ -168,7 +172,14 @@ func (r *UserRepository) FindByID(ctx context.Context, userID string) (*entity.U
 		LIMIT(1)
 
 	query, args := stmt.Sql()
-	user, err := scanUser(r.db.QueryRowContext(ctx, query, args...))
+
+	var user *entity.User
+	err := telemetry.DBSpan(ctx, "SELECT", query, func(ctx context.Context) error {
+		var scanErr error
+		user, scanErr = scanUser(r.db.QueryRowContext(ctx, query, args...))
+
+		return scanErr
+	})
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, repository.ErrNotFound
 	}
@@ -203,7 +214,14 @@ func (r *UserRepository) FindByEmail(ctx context.Context, email, excludeID strin
 		LIMIT(1)
 
 	query, args := stmt.Sql()
-	user, err := scanUser(r.db.QueryRowContext(ctx, query, args...))
+
+	var user *entity.User
+	err := telemetry.DBSpan(ctx, "SELECT", query, func(ctx context.Context) error {
+		var scanErr error
+		user, scanErr = scanUser(r.db.QueryRowContext(ctx, query, args...))
+
+		return scanErr
+	})
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, repository.ErrNotFound
 	}
@@ -217,7 +235,9 @@ func (r *UserRepository) FindAll(ctx context.Context, page, size int) ([]entity.
 	countQuery, countArgs := countStmt.Sql()
 
 	var total int64
-	if err := r.db.QueryRowContext(ctx, countQuery, countArgs...).Scan(&total); err != nil {
+	if err := telemetry.DBSpan(ctx, "SELECT", countQuery, func(ctx context.Context) error {
+		return r.db.QueryRowContext(ctx, countQuery, countArgs...).Scan(&total)
+	}); err != nil {
 		return nil, 0, err
 	}
 
@@ -242,23 +262,30 @@ func (r *UserRepository) FindAll(ctx context.Context, page, size int) ([]entity.
 		OFFSET(int64((page - 1) * size))
 
 	query, args := stmt.Sql()
-	rows, err := r.db.QueryContext(ctx, query, args...)
+
+	users := make([]entity.User, 0)
+	err := telemetry.DBSpan(ctx, "SELECT", query, func(ctx context.Context) error {
+		rows, queryErr := r.db.QueryContext(ctx, query, args...)
+		if queryErr != nil {
+			return queryErr
+		}
+		defer rows.Close()
+
+		for rows.Next() {
+			scanned, scanErr := scanUser(rows)
+			if scanErr != nil {
+				return scanErr
+			}
+			users = append(users, *scanned)
+		}
+
+		return rows.Err()
+	})
 	if err != nil {
 		return nil, 0, err
 	}
-	defer rows.Close()
 
-	users := make([]entity.User, 0)
-
-	for rows.Next() {
-		scanned, scanErr := scanUser(rows)
-		if scanErr != nil {
-			return nil, 0, scanErr
-		}
-		users = append(users, *scanned)
-	}
-
-	return users, total, rows.Err()
+	return users, total, nil
 }
 
 // conflictResult reports whether a zero-row guarded update was a stale write
@@ -310,7 +337,14 @@ func (r *UserRepository) Update(ctx context.Context, user *entity.User, expected
 	).WHERE(condition)
 
 	query, args := stmt.Sql()
-	result, err := r.db.ExecContext(ctx, query, args...)
+
+	var result sql.Result
+	err = telemetry.DBSpan(ctx, "UPDATE", query, func(ctx context.Context) error {
+		var execErr error
+		result, execErr = r.db.ExecContext(ctx, query, args...)
+
+		return execErr
+	})
 	if err != nil {
 		return nil, err
 	}
@@ -336,7 +370,14 @@ func (r *UserRepository) Delete(ctx context.Context, userID string) error {
 	stmt := jet.Users.DELETE().WHERE(jet.Users.ID.EQ(uuidValue(userID)))
 
 	query, args := stmt.Sql()
-	result, err := r.db.ExecContext(ctx, query, args...)
+
+	var result sql.Result
+	err := telemetry.DBSpan(ctx, "DELETE", query, func(ctx context.Context) error {
+		var execErr error
+		result, execErr = r.db.ExecContext(ctx, query, args...)
+
+		return execErr
+	})
 	if err != nil {
 		return err
 	}

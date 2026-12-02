@@ -8,6 +8,7 @@ import (
 	"github.com/minio/minio-go/v7/pkg/credentials"
 
 	"github.com/heyhusen/playground/api/go/internal/config"
+	"github.com/heyhusen/playground/api/go/internal/infrastructure/telemetry"
 )
 
 // S3 wraps the minio-go client used for object storage.
@@ -34,7 +35,14 @@ func New(cfg config.Config) (*S3, error) {
 
 // EnsureBucket creates the configured bucket when it does not exist yet.
 func (s *S3) EnsureBucket(ctx context.Context) error {
-	exists, err := s.client.BucketExists(ctx, s.bucket)
+	var exists bool
+
+	err := telemetry.S3Span(ctx, "BucketExists", s.bucket, func(ctx context.Context) error {
+		var checkErr error
+		exists, checkErr = s.client.BucketExists(ctx, s.bucket)
+
+		return checkErr
+	})
 	if err != nil {
 		return err
 	}
@@ -43,7 +51,9 @@ func (s *S3) EnsureBucket(ctx context.Context) error {
 		return nil
 	}
 
-	return s.client.MakeBucket(ctx, s.bucket, minio.MakeBucketOptions{Region: ""})
+	return telemetry.S3Span(ctx, "MakeBucket", s.bucket, func(ctx context.Context) error {
+		return s.client.MakeBucket(ctx, s.bucket, minio.MakeBucketOptions{Region: ""})
+	})
 }
 
 // Bucket returns the configured bucket name.
