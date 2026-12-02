@@ -11,7 +11,7 @@ require (
 	github.com/labstack/echo/v4 v4.16.6
 	github.com/minio/minio-go/v7 v7.4.1
 	github.com/pressly/goose/v3 v3.30.1
-	github.com/redis/go-redis/v9 v9.23.0
+	github.com/redis/go-redis/v9 v9.24.1
 	github.com/speakeasy-api/openapi v1.28.0
 	github.com/spf13/viper v1.21.0
 )
