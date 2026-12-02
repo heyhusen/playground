@@ -12,7 +12,7 @@ require (
 	github.com/minio/minio-go/v7 v7.4.1
 	github.com/pressly/goose/v3 v3.30.1
 	github.com/redis/go-redis/v9 v9.24.1
-	github.com/speakeasy-api/openapi v1.28.0
+	github.com/speakeasy-api/openapi v1.28.1
 	github.com/spf13/viper v1.21.0
 )
 
