@@ -100,8 +100,8 @@ github.com/sourcegraph/conc v0.3.1-0.20240121214520-5f936abd7ae8 h1:+jumHNA0Wrel
 github.com/sourcegraph/conc v0.3.1-0.20240121214520-5f936abd7ae8/go.mod h1:3n1Cwaq1E1/1lhQhtRK2ts/ZwZEhjcQeJQ1RuC6Q/8U=
 github.com/speakeasy-api/jsonpath v0.7.1 h1:vpBDKeT6av0v/g6oTwCfGh27iRDfMPaTQ2GvKK51TkQ=
 github.com/speakeasy-api/jsonpath v0.7.1/go.mod h1:b9upx/gIKYwyKVcgRxvmdyKwAykzk88FCnNH3cwbw8w=
-github.com/speakeasy-api/openapi v1.28.0 h1:T/Xe5FWk56kuyYvPCkj1PgarW9rpdVcVH5TUK4HLI84=
-github.com/speakeasy-api/openapi v1.28.0/go.mod h1:rEfDPWMo5kZ5g/QDFBuc/oZUA1KArdEnI4AgPsZtWwo=
+github.com/speakeasy-api/openapi v1.28.1 h1:ZcLGuM7eb24i5ey36dLzbLrIBmbV+lHVTEmBYMeqTGY=
+github.com/speakeasy-api/openapi v1.28.1/go.mod h1:rEfDPWMo5kZ5g/QDFBuc/oZUA1KArdEnI4AgPsZtWwo=
 github.com/spf13/afero v1.15.0 h1:b/YBCLWAJdFWJTN9cLhiXXcD7mzKn9Dm86dNnfyQw1I=
 github.com/spf13/afero v1.15.0/go.mod h1:NC2ByUVxtQs4b3sIUphxK0NioZnmxgyCrfzeuq8lxMg=
 github.com/spf13/cast v1.10.0 h1:h2x0u2shc1QuLHfxi+cTJvs30+ZAHOGRic8uyGTDWxY=
