@@ -38,7 +38,7 @@
 		"@lukeed/ms": "2.0.2",
 		"@opentelemetry/api": "^1.10.0",
 		"@opentelemetry/exporter-logs-otlp-grpc": "^0.301.2",
-		"@opentelemetry/exporter-metrics-otlp-grpc": "^0.301.2",
+		"@opentelemetry/exporter-metrics-otlp-grpc": "^0.302.0",
 		"@opentelemetry/exporter-trace-otlp-grpc": "^0.301.2",
 		"@opentelemetry/instrumentation-express": "^0.73.0",
 		"@opentelemetry/instrumentation-http": "^0.301.2",
