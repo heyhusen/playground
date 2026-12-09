@@ -40,7 +40,7 @@
 		"@opentelemetry/exporter-logs-otlp-grpc": "^0.301.2",
 		"@opentelemetry/exporter-metrics-otlp-grpc": "^0.302.0",
 		"@opentelemetry/exporter-trace-otlp-grpc": "^0.302.0",
-		"@opentelemetry/instrumentation-express": "^0.73.0",
+		"@opentelemetry/instrumentation-express": "^0.74.1",
 		"@opentelemetry/instrumentation-http": "^0.301.2",
 		"@opentelemetry/instrumentation-pg": "^0.78.0",
 		"@opentelemetry/instrumentation-pino": "^0.71.0",
