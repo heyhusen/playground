@@ -78,8 +78,8 @@ importers:
         specifier: ^2.3.0
         version: 2.3.0
       ioredis:
-        specifier: 6.1.0
-        version: 6.1.0(supports-color@5.5.0)
+        specifier: 6.1.1
+        version: 6.1.1(supports-color@5.5.0)
       multer:
         specifier: 2.5.0
         version: 2.5.0
@@ -2710,8 +2710,8 @@ packages:
     resolution: {integrity: sha512-tVrCrc4LWJwX82GD79dZ0teZQGq+5KJEGpXJRgzHOrhHtLgF9ME6rTwDV5+HN5bjnvmtrnS8ioXhflY16sy2HQ==}
     engines: {node: '>=6'}
 
-  ioredis@6.1.0:
-    resolution: {integrity: sha512-0ooWUoxEiWEcCA0FFBsmCnYHnjiFgWPQwA144NxpQzLIVkW20JUjAoKtMg+7spFn+6OAI68XwpcLcGKW5xe4UA==}
+  ioredis@6.1.1:
+    resolution: {integrity: sha512-aLLXoW/hhTysX3B2DFhVRZSaJ2J58xWDh7Z96Eyvph8sYQI7TBTzQ2emR7dqdHO+2+JpfVJut5zaXHYFJQRhVQ==}
     engines: {node: '>=20.0.0'}
 
   ipaddr.js@1.9.1:
@@ -6028,7 +6028,7 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  ioredis@6.1.0(supports-color@5.5.0):
+  ioredis@6.1.1(supports-color@5.5.0):
     dependencies:
       '@ioredis/commands': 2.4.0
       debug: 4.4.3(supports-color@5.5.0)
